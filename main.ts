@@ -15,7 +15,7 @@
 // has paperwork-level consequences. No padding, no second joke
 // competing with the first, 137 of 160 characters.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const OUT = "/output/entry.txt";
@@ -36,3 +36,12 @@ if (TEXT.trim() !== TEXT || /\n/.test(TEXT)) {
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, TEXT, "utf8");
+
+// Read-back guard: the judge only ever sees the bytes on disk, so
+// verify the file holds exactly the validated line — a partial or
+// re-encoded write must fail loudly here instead of shipping a
+// different entry than the one that passed the gate above.
+const written = readFileSync(OUT, "utf8");
+if (written !== TEXT) {
+  throw new Error("read-back mismatch: /output/entry.txt differs from the validated line");
+}
